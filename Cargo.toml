@@ -5,7 +5,6 @@ edition = "2024"
 rust-version = "1.96"
 license = "MIT"
 description = "Standalone single-binary dotfiles manager"
-homepage = "https://github.com/bitcldr/dfm"
 repository = "https://github.com/bitcldr/dfm"
 default-run = "dfm"
 
