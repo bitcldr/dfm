@@ -9,7 +9,7 @@
 //! - **zero time:** a missing `applied_at` defaults to the
 //!   `0001-01-01T00:00:00Z` sentinel rather than erroring.
 
-use chrono::{DateTime, TimeZone, Utc};
+use jiff::{Timestamp, civil::date, tz::TimeZone};
 use serde::{Deserialize, Deserializer, Serialize};
 
 /// The on-disk state representation.
@@ -21,7 +21,7 @@ pub struct State {
     pub last_applied: Vec<String>,
     /// When the last apply ran (UTC). Defaults to the year-0001 sentinel.
     #[serde(default = "epoch_sentinel")]
-    pub applied_at: DateTime<Utc>,
+    pub applied_at: Timestamp,
     /// Symlinks the engine created or confirmed.
     #[serde(default, deserialize_with = "null_as_empty_vec")]
     pub links: Vec<Link>,
@@ -48,10 +48,12 @@ pub struct Link {
 }
 
 /// The zero-time sentinel: `0001-01-01T00:00:00Z`.
-pub(crate) fn epoch_sentinel() -> DateTime<Utc> {
-    Utc.with_ymd_and_hms(1, 1, 1, 0, 0, 0)
-        .single()
+pub(crate) fn epoch_sentinel() -> Timestamp {
+    date(1, 1, 1)
+        .at(0, 0, 0, 0)
+        .to_zoned_datetime(TimeZone::UTC)
         .expect("valid sentinel date")
+        .timestamp()
 }
 
 /// Deserialize a JSON `null` (or a missing field) as an empty vec.

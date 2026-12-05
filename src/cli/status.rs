@@ -1,6 +1,6 @@
 //! `dfm status` — show the most recently applied profiles and when.
 
-use chrono::{Local, Utc};
+use jiff::{Timestamp, tz::TimeZone};
 
 use crate::state;
 
@@ -20,10 +20,10 @@ pub fn run(ctx: &mut Ctx) -> CliResult {
         .status_line("State file:  ", &path.display().to_string());
     ctx.io
         .status_line("Last applied:", &s.last_applied.join(" "));
-    let applied_local = s.applied_at.with_timezone(&Local);
+    let local_offset = TimeZone::system().to_offset(s.applied_at);
     ctx.io.status_line_with_meta(
         "Applied at:  ",
-        &applied_local.to_rfc3339(),
+        &s.applied_at.display_with_offset(local_offset).to_string(),
         &format!("({} ago)", human_since(s.applied_at)),
     );
     ctx.io
@@ -34,8 +34,8 @@ pub fn run(ctx: &mut Ctx) -> CliResult {
 
 /// A coarse human-readable age like "3h" or "2d". Deliberately coarse — status
 /// is glanceable, not a stopwatch.
-fn human_since(t: chrono::DateTime<Utc>) -> String {
-    let secs = (Utc::now() - t).num_seconds().max(0);
+fn human_since(t: Timestamp) -> String {
+    let secs = Timestamp::now().duration_since(t).as_secs().max(0);
     match secs {
         s if s < 60 => "just now".to_string(),
         s if s < 3600 => format!("{}m", s / 60),

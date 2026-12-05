@@ -267,11 +267,7 @@ mod tests {
 
     #[test]
     fn applied_at_rfc3339_roundtrip() {
-        use chrono::{TimeZone, Utc};
-        let when = Utc
-            .with_ymd_and_hms(2026, 6, 4, 12, 30, 45)
-            .single()
-            .unwrap();
+        let when: jiff::Timestamp = "2026-06-04T12:30:45Z".parse().unwrap();
         let state = State {
             applied_at: when,
             ..State::default()

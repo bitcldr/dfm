@@ -1,6 +1,6 @@
 //! `dfm apply` — apply one or more profiles to the home directory.
 
-use chrono::Utc;
+use jiff::Timestamp;
 
 use crate::config;
 use crate::engine::{Action, ActionKind, Engine, IoStreamsSink, Tally};
@@ -36,7 +36,7 @@ pub fn run(args: &ApplyArgs, ctx: &mut Ctx) -> CliResult {
     )?;
 
     // A single backup tag shared across the whole run.
-    let backup_tag = Utc::now().format("%Y%m%dT%H%M%SZ").to_string();
+    let backup_tag = Timestamp::now().strftime("%Y%m%dT%H%M%SZ").to_string();
 
     let mut totals = Tally::default();
     let mut actions: Vec<Action> = Vec::new();
@@ -68,7 +68,7 @@ pub fn run(args: &ApplyArgs, ctx: &mut Ctx) -> CliResult {
     if !args.dry_run
         && let Err(e) = state::save(&State {
             last_applied: args.profiles.clone(),
-            applied_at: Utc::now(),
+            applied_at: Timestamp::now(),
             links: collect_links(&actions),
         })
     {
